@@ -1,7 +1,23 @@
 function rotations(n,k){
  const all=[];function choose(start,a){if(a.length===5){all.push(a);return}for(let i=start;i<n;i++)choose(i+1,a.concat(i))}choose(0,[]);
+ const base=Math.floor(5*k/n),extra=5*k%n;
+ const target=Array.from({length:n},(_,i)=>base+(i<extra?1:0));
  let counts=Array(n).fill(0),prev=[],stayed=[],out=[];
- for(let t=0;t<k;t++){let best=null,bestScore=null;for(const a of all){const stay=a.filter(i=>prev.includes(i));if(t&&stay.length!==Math.max(0,10-n))continue;const c=counts.map((v,i)=>v+Number(a.includes(i)));const repeat=stay.filter(i=>stayed.includes(i)).length;const fairness=c.reduce((s,v)=>s+v*v,0);const bias=c.reduce((s,v,i)=>s+v*i,0);const balance=Math.abs(a.reduce((s,i)=>s+i,0)-5*(n-1)/2);const score=[fairness,repeat,balance,bias];if(!bestScore||score.some((v,i)=>v<bestScore[i]&&score.slice(0,i).every((x,j)=>x===bestScore[j]))){best=a;bestScore=score}}stayed=best.filter(i=>prev.includes(i));prev=best;best.forEach(i=>counts[i]++);out.push(best)}
+ for(let t=0;t<k;t++){
+  let best=null,bestScore=null;
+  for(const a of all){
+   const stay=a.filter(i=>prev.includes(i));
+   if(t&&stay.length!==Math.max(0,10-n))continue;
+   if(a.some(i=>counts[i]>=target[i]))continue;
+   const repeat=stay.filter(i=>stayed.includes(i)).length;
+   const fairness=a.reduce((s,i)=>s+((counts[i]+1)/target[i])**2,0);
+   const sum=a.reduce((s,i)=>s+i,0);
+   const balance=Math.abs(sum-5*(n-1)/2);
+   const score=[repeat,fairness,balance,sum];
+   if(!bestScore||score.some((v,i)=>v<bestScore[i]&&score.slice(0,i).every((x,j)=>x===bestScore[j]))){best=a;bestScore=score}
+  }
+  stayed=best.filter(i=>prev.includes(i));prev=best;best.forEach(i=>counts[i]++);out.push(best);
+ }
  return {out,counts};
 }
 (function basketball(){
